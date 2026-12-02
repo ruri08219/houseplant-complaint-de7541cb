@@ -23,6 +23,13 @@ ENTRY = (
 
 
 def main() -> None:
+    # Self-check against the sealed gate before writing: UTF-8 text of 1 to
+    # 140 characters, one line, at most 20 words. Fail loudly rather than
+    # shipping an entry the gate would refuse.
+    if not (1 <= len(ENTRY) <= 140):
+        raise SystemExit("entry fails the gate: must be 1-140 characters")
+    if len(ENTRY.split()) > 20 or "\n" in ENTRY:
+        raise SystemExit("entry fails the gate: one line, at most 20 words")
     os.makedirs("/output", exist_ok=True)
     tmp_path = "/output/.entry.txt.tmp"
     with open(tmp_path, "w", encoding="utf-8", newline="\n") as f:
